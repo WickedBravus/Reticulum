@@ -4035,6 +4035,16 @@ class Transport:
             local_destination.announce(path_response=True, tag=tag, attached_interface=attached_interface)
             RNS.log("Answering path request for "+RNS.prettyhexrep(destination_hash)+interface_str+", destination is local to this system", RNS.LOG_PATHING) if RNS.sl(RNS.LOG_PATHING) else None
 
+        elif (destination_exists_on_local_client and not is_from_local_client
+              and destination_interface in Transport.local_client_interfaces and destination_interface.online
+              and destination_hash in Transport.path_table
+              and int(time.time()) > Transport.timebase_from_random_blobs(Transport.path_table[destination_hash][IDX_PT_RANDBLOBS])):
+            if ext_payload == None and Transport.STAMP_PRS:
+                ext_payload = bytes([RNS.Identity.EXTPAYLOADMARKER, 0xFF])+bytes(RNS.Identity.STAMPLENGTH)
+
+            RNS.log(f"Forwarding path request for local client destination {RNS.prettyhexrep(destination_hash)}{interface_str} to {destination_interface}", RNS.LOG_PATHING) if RNS.sl(RNS.LOG_PATHING) else None
+            Transport.request_path(destination_hash, on_interface=destination_interface, tag=tag, ext_payload=ext_payload)
+
         elif (RNS.Reticulum.transport_enabled() or is_from_local_client) and (destination_hash in Transport.path_table):
             packet = Transport.get_cached_packet(Transport.path_table[destination_hash][IDX_PT_PACKET], packet_type="announce")
             next_hop = Transport.path_table[destination_hash][IDX_PT_NEXT_HOP]
