@@ -1,3 +1,10 @@
+> **Unofficial Patch Fork (`v1.6.2` + 2 Surgical Transport Fixes) — Not Affiliated or Endorsed:**
+> - **Original Author & Unmodified License:** Reticulum was created by **Mark Qvist** ([unsigned.io](https://unsigned.io) / [markqvist/Reticulum](https://github.com/markqvist/Reticulum)). This fork preserves Mark Qvist's original [`LICENSE`](./LICENSE) (**Reticulum License**) completely unmodified.
+> - **Why This Fork Exists:** Upstream `markqvist/Reticulum` is a public mirror and does not accept GitHub pull requests or issues. This repository publishes two minimal, wire-compatible fixes (`+23 LOC` total in `RNS/Transport.py`) against `v1.6.2` (`88bbf939`) that resolve transit `LINKREQUEST` path-poisoning (`RNS/Transport.py:2437`) and stale `T0` cached `PATH_RESPONSE` replies on shared transport instances (`RNS/Transport.py:4038`) — the two upstream bugs behind persistent LXMF offline message drops on public testnet hubs.
+> - **Full Patch Audit, Minimal Reproducer & Verification Matrix:** See **[`1.6.2_PATCHES.md`](./1.6.2_PATCHES.md)** (includes a self-contained 4-node reproducer runnable against stock PyPI `rns==1.6.2` vs. this fork). `[stamps]` enforcement in `RNS/Reticulum.py` is intentionally untouched.
+
+---
+
 Reticulum Network Stack <img align="right" src="https://static.pepy.tech/personalized-badge/rns?period=month&units=international_system&left_color=grey&right_color=blue&left_text=Installs/month" style="padding-left:10px"/><a href="https://github.com/markqvist/Reticulum/actions/workflows/build.yml"><img align="right" src="https://github.com/markqvist/Reticulum/actions/workflows/build.yml/badge.svg"/></a>
 ==========
 
