@@ -2435,6 +2435,19 @@ class Transport:
                         outbound_interface = path_entry[IDX_PT_RVCD_IF]
 
                         if packet.packet_type == RNS.Packet.LINKREQUEST:
+                            if Transport.LR_STAMPS_ENFORCED:
+                                lr_cost = RNS.Identity.recall_link_cost(packet.destination_hash)
+                                if lr_cost != None and lr_cost > 0:
+                                    if len(packet.data) != RNS.Link.ECPUBSIZE and len(packet.data) != RNS.Link.ECPUBSIZE+RNS.Link.LINK_MTU_SIZE:
+                                        RNS.log(f"Dropping malformed link request for {RNS.prettyhexrep(packet.destination_hash)} before transit", RNS.LOG_DEBUG) if RNS.sl(RNS.LOG_DEBUG) else None
+                                        return
+                                    peer_pub_bytes     = packet.data[:RNS.Link.ECPUBSIZE//2]
+                                    peer_sig_pub_bytes = packet.data[RNS.Link.ECPUBSIZE//2:RNS.Link.ECPUBSIZE]
+                                    stamp_material     = packet.destination_hash + peer_sig_pub_bytes
+                                    if not stamp_valid(peer_pub_bytes, lr_cost, stamp_material):
+                                        RNS.log(f"Dropping link request for {RNS.prettyhexrep(packet.destination_hash)} with insufficient stamp before transit (required {lr_cost})", RNS.LOG_DEBUG) if RNS.sl(RNS.LOG_DEBUG) else None
+                                        return
+
                             now = time.time()
                             proof_timeout  = Transport.extra_link_proof_timeout(outbound_interface)
                             proof_timeout += now + RNS.Link.ESTABLISHMENT_TIMEOUT_PER_HOP * max(1, remaining_hops)
